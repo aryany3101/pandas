@@ -27,6 +27,7 @@ from typing import (
 import numpy as np
 
 from pandas._libs import lib
+from pandas.compat._constants import REF_COUNT_METHOD
 
 from pandas.core.dtypes.cast import construct_1d_object_array_from_listlike
 from pandas.core.dtypes.common import (
@@ -705,6 +706,22 @@ def is_setitem_syntax_in_caller_frame() -> bool:
     except ValueError:
         return False
     return frame.f_code.co_code[frame.f_lasti] in _SETITEM_OPCODES
+
+
+def is_chained_method_call(refcount: int) -> bool:
+    """Check the receiver's reference count for a chained inplace method."""
+    if refcount <= REF_COUNT_METHOD:
+        return True
+    if refcount > REF_COUNT_METHOD + 1:
+        return False
+
+    # GH#56456: unpacking *args or **kwargs keeps an extra reference to
+    # the receiver through the bound method, unlike a direct method call.
+    try:
+        frame = sys._getframe(2)
+    except ValueError:
+        return False
+    return frame.f_code.co_code[frame.f_lasti] == dis.opmap.get("CALL_FUNCTION_EX")
 
 
 def is_local_in_caller_frame(obj: NDFrame) -> bool:

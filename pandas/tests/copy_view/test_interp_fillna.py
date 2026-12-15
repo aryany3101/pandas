@@ -308,6 +308,42 @@ def test_fillna_inplace_ea_noop_shares_memory(any_numeric_ea_and_arrow_dtype):
     tm.assert_frame_equal(df_orig, view)
 
 
+def test_fillna_chained_assignment_unpacking():
+    # GH#56456
+    df = pd.DataFrame({"a": [1.0, np.nan]})
+    original = df.copy()
+    args = (0,)
+    kwargs = {"inplace": True}
+
+    with tm.raises_chained_assignment_error():
+        df["a"].fillna(*args, inplace=True)
+    with tm.raises_chained_assignment_error():
+        df[["a"]].fillna(0, **kwargs)
+    tm.assert_frame_equal(df, original)
+
+    ser = df["a"]
+    with tm.assert_produces_warning(None):
+        ser.fillna(*args, **kwargs)
+    tm.assert_series_equal(ser, pd.Series([1.0, 0.0], name="a"))
+
+
+def test_fillna_inplace_on_stored_series():
+    # GH#56456: the receiver is not a local variable, but is still referenced.
+    items = [pd.Series([1.0, np.nan])]
+    with tm.assert_produces_warning(None):
+        items[0].fillna(0, inplace=True)
+    tm.assert_series_equal(items[0], pd.Series([1.0, 0.0]))
+
+
+def test_fillna_unbound_with_unpacked_kwargs():
+    # GH#56456: calling through the class also uses CALL_FUNCTION_EX.
+    items = [pd.Series([1.0, np.nan])]
+    kwargs = {"inplace": True}
+    with tm.assert_produces_warning(None):
+        pd.Series.fillna(items[0], 0, **kwargs)
+    tm.assert_series_equal(items[0], pd.Series([1.0, 0.0]))
+
+
 def test_fillna_chained_assignment():
     df = pd.DataFrame({"a": [1, np.nan, 2], "b": 1})
     df_orig = df.copy()
