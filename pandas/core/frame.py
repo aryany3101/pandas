@@ -13715,7 +13715,7 @@ class DataFrame(NDFrame, OpsMixin):
         """
         if not CHAINED_WARNING_DISABLED:
             if com.is_chained_method_call(
-                sys.getrefcount(self)
+                sys.getrefcount(self), self
             ) and not com.is_local_in_caller_frame(self):
                 warnings.warn(
                     _chained_assignment_method_update_msg,

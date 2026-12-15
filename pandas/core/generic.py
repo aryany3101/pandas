@@ -7669,7 +7669,7 @@ class NDFrame(PandasObject, indexing.IndexingMixin):
         if inplace:
             if not CHAINED_WARNING_DISABLED:
                 if common.is_chained_method_call(
-                    sys.getrefcount(self)
+                    sys.getrefcount(self), self
                 ) and not common.is_local_in_caller_frame(self):
                     warnings.warn(
                         _chained_assignment_method_msg,
@@ -7883,7 +7883,7 @@ class NDFrame(PandasObject, indexing.IndexingMixin):
         if inplace:
             if not CHAINED_WARNING_DISABLED:
                 if common.is_chained_method_call(
-                    sys.getrefcount(self)
+                    sys.getrefcount(self), self
                 ) and not common.is_local_in_caller_frame(self):
                     warnings.warn(
                         _chained_assignment_method_msg,
@@ -7993,7 +7993,7 @@ class NDFrame(PandasObject, indexing.IndexingMixin):
         if inplace:
             if not CHAINED_WARNING_DISABLED:
                 if common.is_chained_method_call(
-                    sys.getrefcount(self)
+                    sys.getrefcount(self), self
                 ) and not common.is_local_in_caller_frame(self):
                     warnings.warn(
                         _chained_assignment_method_msg,
@@ -8349,7 +8349,7 @@ class NDFrame(PandasObject, indexing.IndexingMixin):
         if inplace:
             if not CHAINED_WARNING_DISABLED:
                 if common.is_chained_method_call(
-                    sys.getrefcount(self)
+                    sys.getrefcount(self), self
                 ) and not common.is_local_in_caller_frame(self):
                     warnings.warn(
                         _chained_assignment_method_msg,
@@ -8688,7 +8688,7 @@ class NDFrame(PandasObject, indexing.IndexingMixin):
         if inplace:
             if not CHAINED_WARNING_DISABLED:
                 if common.is_chained_method_call(
-                    sys.getrefcount(self)
+                    sys.getrefcount(self), self
                 ) and not common.is_local_in_caller_frame(self):
                     warnings.warn(
                         _chained_assignment_method_msg,
@@ -9380,7 +9380,7 @@ class NDFrame(PandasObject, indexing.IndexingMixin):
         if inplace:
             if not CHAINED_WARNING_DISABLED:
                 if common.is_chained_method_call(
-                    sys.getrefcount(self)
+                    sys.getrefcount(self), self
                 ) and not common.is_local_in_caller_frame(self):
                     warnings.warn(
                         _chained_assignment_method_msg,
@@ -11056,7 +11056,7 @@ class NDFrame(PandasObject, indexing.IndexingMixin):
         if inplace:
             if not CHAINED_WARNING_DISABLED:
                 if common.is_chained_method_call(
-                    sys.getrefcount(self)
+                    sys.getrefcount(self), self
                 ) and not common.is_local_in_caller_frame(self):
                     warnings.warn(
                         _chained_assignment_method_msg,
@@ -11230,7 +11230,7 @@ class NDFrame(PandasObject, indexing.IndexingMixin):
         if inplace:
             if not CHAINED_WARNING_DISABLED:
                 if common.is_chained_method_call(
-                    sys.getrefcount(self)
+                    sys.getrefcount(self), self
                 ) and not common.is_local_in_caller_frame(self):
                     warnings.warn(
                         _chained_assignment_method_msg,

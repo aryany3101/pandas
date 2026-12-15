@@ -14,6 +14,7 @@ from collections import (
 import contextlib
 import dis
 from functools import partial
+import gc
 import inspect
 import sys
 from typing import (
@@ -708,7 +709,7 @@ def is_setitem_syntax_in_caller_frame() -> bool:
     return frame.f_code.co_code[frame.f_lasti] in _SETITEM_OPCODES
 
 
-def is_chained_method_call(refcount: int) -> bool:
+def is_chained_method_call(refcount: int, obj: NDFrame) -> bool:
     """Check the receiver's reference count for a chained inplace method."""
     if refcount <= REF_COUNT_METHOD:
         return True
@@ -721,7 +722,14 @@ def is_chained_method_call(refcount: int) -> bool:
         frame = sys._getframe(2)
     except ValueError:
         return False
-    return frame.f_code.co_code[frame.f_lasti] == dis.opmap.get("CALL_FUNCTION_EX")
+    if frame.f_code.co_code[frame.f_lasti] != dis.opmap.get("CALL_FUNCTION_EX"):
+        return False
+
+    # An unbound call such as Series.fillna(items[0], **kwargs) uses the
+    # same opcode, but the extra reference belongs to the container.
+    return any(
+        inspect.ismethod(ref) and ref.__self__ is obj for ref in gc.get_referrers(obj)
+    )
 
 
 def is_local_in_caller_frame(obj: NDFrame) -> bool:
